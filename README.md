@@ -1,5 +1,7 @@
 # Expansion of the Universe
 
+[![CI](https://github.com/rtfisher/cosmology-visualization/actions/workflows/ci.yml/badge.svg)](https://github.com/rtfisher/cosmology-visualization/actions/workflows/ci.yml)
+
 Interactive visualization of the Friedmann equation for introductory astrophysics.
 
 ## Overview
@@ -39,16 +41,26 @@ where `Omega_k = 1 - Omega_m - Omega_r - Omega_Lambda` determines the spatial cu
 | Open | 0.30 | 0.00 | 0.00 | Expands forever, negatively curved |
 | Closed | 4.00 | 0.00 | 0.00 | Expands then recollapses (Big Crunch) |
 
+## Requirements
+
+- Python 3.9+
+- numpy, scipy, matplotlib
+
+```bash
+pip install numpy scipy matplotlib
+```
+
 ## Running
 
 ```bash
-conda run -n npscipy python expansion_universe.py
+python expansion_universe.py
 ```
 
 ## Testing
 
 ```bash
-conda run -n npscipy pytest test_friedmann_physics.py test_visualization.py -v
+pip install pytest pytest-cov
+pytest test_friedmann_physics.py test_visualization.py -v
 ```
 
 50 tests validate physics correctness (analytic cosmological solutions, Friedmann constraint, power-law exponents) and visualization integrity (figure structure, sliders, buttons, galaxy grid geometry, animation scaling).
