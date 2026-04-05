@@ -1,0 +1,63 @@
+name: Test Cosmology Visualization
+
+on:
+  push:
+    branches: [main, master, develop]
+    paths:
+      - '**.py'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main, master, develop]
+    paths:
+      - '**.py'
+      - '.github/workflows/ci.yml'
+
+jobs:
+  test:
+    name: Test Friedmann Equation Visualization
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-cosmology-${{ hashFiles('requirements*.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-cosmology-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install numpy scipy matplotlib pytest pytest-cov
+
+    - name: Run physics tests
+      run: |
+        pytest test_friedmann_physics.py -v --tb=short --color=yes
+
+    - name: Run visualization tests
+      run: |
+        pytest test_visualization.py -v --tb=short --color=yes
+
+    - name: Run all tests with coverage
+      run: |
+        pytest test_friedmann_physics.py test_visualization.py \
+          --cov=expansion_universe \
+          --cov-report=term-missing \
+          --cov-report=xml
+
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: coverage-report
+        path: coverage.xml
+        retention-days: 30
